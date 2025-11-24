@@ -1,0 +1,15 @@
+Arithmetic {
+    Expr = MulExpr (AddOp MulExpr)*
+    MulExpr = PriExpr (MulOp PriExpr)*
+
+    PriExpr = "-" Expr --negative
+        | variable --var
+        | number --num
+        | "(" Expr ")" --brackets
+
+    MulOp = "*" | "/"
+    AddOp = "+" | "-"
+
+    variable = letter+
+    number = digit+
+}

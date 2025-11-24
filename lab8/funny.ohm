@@ -1,0 +1,69 @@
+Arithmetic {
+    Expr = MulExpr (AddOp MulExpr)*
+    MulExpr = PriExpr (MulOp PriExpr)*
+
+    PriExpr = "-" Expr --negative
+        | variable --var
+        | number --num
+        | "(" Expr ")" --brackets
+
+    MulOp = "*" | "/"
+    AddOp = "+" | "-"
+
+    variable = letter+
+    number = digit+
+}
+Funny <: Arithmetic {
+
+  Module = FunctionDef+
+
+  FunctionDef =
+      ident "(" ParamList? ")" RetTypes Uses? FunBody
+
+  RetTypes = "returns" ParamList
+  Uses = ("uses" | "locals") ParamList
+
+  FunBody =
+      Block
+    | Stmt                   --stmtBody
+
+  ParamList = NonemptyListOf<Param, ",">
+  Param = ident ":" Type
+  Type = "int"
+
+  Block = "{" Stmt* "}"
+
+  Stmt =
+      Assign ";"             --assign
+    | Return ";"             --return
+    | If                     --if
+    | While                  --while
+    | Block                  --block
+
+  Assign = Lhs "=" ExprList
+  Lhs = NonemptyListOf<ident, ",">
+
+  ExprList = NonemptyListOf<Expr, ",">
+
+  Return = "return" ExprList?
+
+  If = "if" "(" Cond ")" Stmt "else" Stmt
+  While = "while" "(" Cond ")" Stmt
+
+  Cond =
+      Expr relop Expr        --rel
+    | Expr                   --justExpr
+
+  relop = "<=" | ">=" | "==" | "!=" | "<" | ">"
+
+  PriExpr += CallExpr        --call
+
+  CallExpr = ident "(" ArgList? ")"
+  ArgList = NonemptyListOf<Expr, ",">
+
+  ident = letter (alnum | "_")*
+  variable := ident
+
+  comment = "//" (~"\n" any)*
+  space += comment
+}
